@@ -718,14 +718,15 @@
     padLabel.textContent = '다시 측정';
     padSub.textContent = '완료';
 
-    // 처음 댄 기준점 이탈(maxDrift) + 누적 흔들림(jitterSum) 조합
-    const tremorScore = (maxDrift * 2.2) + (jitterSum * 0.7);
-    const seed = tremorScore + (tremorScore > 3 ? Math.random() * 14 : Math.random() * 6);
+    // 꾹 누르고만 있어도 진실(약 45%) / 동공지진(약 25%) / 거짓(약 30%)이 섞여 나오고,
+    // 손끝 흔들림(tremorScore)이 잡히면 거짓/동공지진 비중이 급상승
+    const tremorScore = (maxDrift * 2.0) + (jitterSum * 0.6);
+    const seed = tremorScore + (Math.random() * 42);
     let cls, tag, title, desc, jitterLabel;
 
-    if (seed < 14) {
+    if (seed < 19) {
       cls = 'truth';
-      const pct = Math.round(88 + Math.random() * 10);
+      const pct = Math.round(86 + Math.random() * 12);
       tag = 'TRUTH DETECTED';
       title = `진실 ${pct}%`;
       desc = '심박과 손끝 파형이 매우 고릅니다.<br>한 점 부끄럼 없는 진짜입니다.';

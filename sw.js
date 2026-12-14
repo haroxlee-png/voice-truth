@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voice-truth-v6';
+const CACHE_NAME = 'voice-truth-v7';
 const ASSETS = [
   '/voice-truth/',
   '/voice-truth/index.html',
