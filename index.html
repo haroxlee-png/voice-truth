@@ -677,9 +677,9 @@
     const pt = e.touches ? e.touches[0] : e;
     if (lastX !== null) {
       const dist = Math.hypot(pt.clientX - lastX, pt.clientY - lastY);
-      // 1.5px 이하의 스마트폰 정전식 터치 노이즈는 완전히 무시
-      if (dist > 1.5) {
-        jitterSum += (dist - 1.5);
+      // 0.9px 이하의 단순 정전식 노이즈는 무시하고, 미세한 실제 흔들림부터 누적
+      if (dist > 0.9) {
+        jitterSum += (dist - 0.9);
       }
     }
     lastX = pt.clientX;
@@ -707,13 +707,13 @@
     padLabel.textContent = '다시 측정';
     padSub.textContent = '완료';
 
-    // 가만히 대고만 있으면 jitterSum === 0 -> 무조건 진실(안정)
-    const jitterScore = jitterSum * 0.6;
-    const randomBias = jitterSum > 3 ? Math.random() * 14 : 0;
+    // 가만히 대고만 있으면 진실, 살짝이라도 흔들리면 동공지진/거짓
+    const jitterScore = jitterSum * 1.1;
+    const randomBias = jitterSum > 1.5 ? Math.random() * 10 : 0;
     const seed = jitterScore + randomBias;
     let cls, tag, title, desc, jitterLabel;
 
-    if (seed < 24) {
+    if (seed < 16) {
       cls = 'truth';
       const pct = Math.round(88 + Math.random() * 10);
       tag = 'TRUTH DETECTED';
@@ -721,7 +721,7 @@
       desc = '심박과 손끝 파형이 매우 고릅니다.<br>한 점 부끄럼 없는 진짜입니다.';
       jitterLabel = '안정';
       beep(880, 0.14);
-    } else if (seed < 55) {
+    } else if (seed < 38) {
       cls = 'shaken';
       const pct = Math.round(52 + Math.random() * 20);
       tag = 'MICRO TREMOR';
