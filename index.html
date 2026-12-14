@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06090e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>VOICE TRUTH · 거짓말탐지기 2.0</title>
+<style>
+  :root {
+    --bg: #06090e;
+    --card: #0d121a;
+    --border: rgba(255,255,255,0.09);
+    --mint: #00e5a3;
+    --red: #ff3b30;
+    --amber: #ffb800;
+    --text: #f3f5f8;
+    --muted: #8b94a5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.48;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+  }
+  body {
+    padding: 18px 16px calc(40px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--mint);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+    animation: blink 1.2s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .badge-top {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-title span {
+    font-size: 11.5px;
+    color: var(--mint);
+    font-weight: 600;
+  }
+
+  .packs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .pack-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    text-align: center;
+  }
+  .pack-btn.active {
+    background: rgba(0,229,163,0.14);
+    border-color: var(--mint);
+    color: #fff;
+  }
+
+  .q-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(0,229,163,0.25);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .q-input {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    display: none;
+    margin-bottom: 10px;
+  }
+  .q-input:focus { border-color: var(--mint); }
+  .q-next {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* SCANNER */
+  .scanner-card {
+    background: radial-gradient(circle at 50% 0%, rgba(0,229,163,0.12), rgba(13,18,26,0.98) 70%);
+    border: 1px solid rgba(0,229,163,0.28);
+    text-align: center;
+  }
+  .wave-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .bpm-val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--mint);
+    font-variant-numeric: tabular-nums;
+  }
+  canvas#waveCanvas {
+    width: 100%;
+    height: 82px;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .pad-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .scan-pad {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,163,0.16) 0%, rgba(10,16,24,0.95) 72%);
+    border: 2px solid rgba(0,229,163,0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,229,163,0.16);
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .scan-pad.scanning {
+    transform: scale(0.97);
+    border-color: var(--amber);
+    box-shadow: 0 0 38px rgba(255,184,0,0.38);
+  }
+  .scan-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--mint), transparent);
+    box-shadow: 0 0 12px var(--mint);
+    top: 10%;
+    opacity: 0;
+  }
+  .scan-pad.scanning .scan-laser {
+    opacity: 1;
+    animation: laser 0.9s linear infinite alternate;
+  }
+  @keyframes laser {
+    from { top: 12%; }
+    to { top: 88%; }
+  }
+  .pad-icon {
+    font-size: 38px;
+    margin-bottom: 4px;
+  }
+  .pad-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .pad-sub {
+    font-size: 11px;
+    color: var(--mint);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-bg {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), var(--amber), var(--red));
+    transition: width 0.08s linear;
+  }
+  .scan-tip {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* RESULT */
+  .result-card {
+    display: none;
+    text-align: center;
+    padding: 20px 16px;
+  }
+  .result-card.truth {
+    background: radial-gradient(circle at 50% 0%, rgba(0,229,163,0.2), rgba(13,18,26,0.98) 70%);
+    border-color: var(--mint);
+  }
+  .result-card.shaken {
+    background: radial-gradient(circle at 50% 0%, rgba(255,184,0,0.2), rgba(13,18,26,0.98) 70%);
+    border-color: var(--amber);
+  }
+  .result-card.lie {
+    background: radial-gradient(circle at 50% 0%, rgba(255,59,48,0.24), rgba(13,18,26,0.98) 70%);
+    border-color: var(--red);
+  }
+  .verdict-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .truth .verdict-tag { background: rgba(0,229,163,0.16); color: var(--mint); }
+  .shaken .verdict-tag { background: rgba(255,184,0,0.16); color: var(--amber); }
+  .lie .verdict-tag { background: rgba(255,59,48,0.18); color: var(--red); }
+
+  .verdict-title {
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .truth .verdict-title { color: var(--mint); }
+  .shaken .verdict-title { color: var(--amber); }
+  .lie .verdict-title { color: var(--red); }
+
+  .verdict-desc {
+    font-size: 13.5px;
+    color: #dfe4ee;
+    margin-bottom: 14px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .m-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+  }
+  .m-k { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+  .m-v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 800; color: #fff; }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-primary { background: var(--mint); color: #05110d; }
+  .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+  .toast {
+    display: none;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--mint);
+    padding: 9px 12px;
+    background: rgba(0,229,163,0.1);
+    border: 1px solid rgba(0,229,163,0.3);
+    border-radius: 10px;
+  }
+
+  .cross-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .cross-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .cross-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: var(--text);
+  }
+  .cross-link .name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .cross-link .desc { font-size: 11.5px; color: var(--muted); }
+  .cross-link .arrow { color: var(--mint); font-size: 16px; font-weight: 700; }
+  .footer { text-align: center; font-size: 11px; color: #5f6675; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand"><span class="dot"></span>VOICE TRUTH</div>
+    <div class="badge-top">POLYGRAPH 2.0</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      1. 질문 카드 선택
+      <span>상대방에게 물어보세요</span>
+    </div>
+    <div class="packs">
+      <button class="pack-btn active" data-pack="couple" type="button">부부·커플</button>
+      <button class="pack-btn" data-pack="drink" type="button">술자리</button>
+      <button class="pack-btn" data-pack="money" type="button">돈·재테크</button>
+      <button class="pack-btn" data-pack="custom" type="button">직접 입력</button>
+    </div>
+    <div class="q-box">
+      <div class="q-text" id="qText">"솔직히 내 눈치를 자주 보는 편이다?"</div>
+      <input class="q-input" id="qInput" type="text" placeholder="직접 물어볼 질문을 입력하세요">
+      <button class="q-next" id="qNextBtn" type="button">🎲 다른 질문 뽑기</button>
+    </div>
+  </div>
+
+  <div class="card scanner-card">
+    <div class="card-title">
+      2. 생체 지문 스캔
+      <span id="scanState">대기 중</span>
+    </div>
+    <div class="wave-head">
+      <span>실시간 스트레스 파형</span>
+      <span class="bpm-val" id="bpmVal">72 BPM</span>
+    </div>
+    <canvas id="waveCanvas" width="460" height="82"></canvas>
+
+    <div class="pad-wrap">
+      <div class="scan-pad" id="scanPad">
+        <div class="scan-laser"></div>
+        <div class="pad-icon">☝️</div>
+        <div class="pad-label" id="padLabel">꾹 누르고 대답</div>
+        <div class="pad-sub" id="padSub">4초간 유지</div>
+      </div>
+      <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="scan-tip" id="scanTip">질문에 대답하면서 손가락을 떼지 말고 4초간 대고 계세요.</div>
+    </div>
+  </div>
+
+  <div class="card result-card" id="resultCard">
+    <div class="verdict-tag" id="verdictTag">TRUTH DETECTED</div>
+    <div class="verdict-title" id="verdictTitle">진실 93%</div>
+    <div class="verdict-desc" id="verdictDesc">심박과 손끝 미세 진동이 매우 안정적입니다. 진짜입니다.</div>
+    <div class="metrics">
+      <div class="m-box"><div class="m-k">최고 심박</div><div class="m-v" id="mBpm">84 BPM</div></div>
+      <div class="m-box"><div class="m-k">미세 떨림</div><div class="m-v" id="mJitter">낮음</div></div>
+      <div class="m-box"><div class="m-k">판독 신뢰도</div><div class="m-v" id="mConf">96.4%</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="retryBtn" type="button">다시 측정하기</button>
+      <button class="btn btn-primary" id="shareBtn" type="button">카톡 · 지인 공유</button>
+    </div>
+  </div>
+
+  <button class="btn btn-secondary" id="installBtn" type="button" style="display:none; width:100%; border-color:rgba(0,229,163,0.45); color:#00e5a3;">📲 내 폰에 독립 앱으로 설치하기</button>
+  <div class="toast" id="toast"></div>
+
+  <div class="cross-section">
+    <div class="cross-title">함께 해보면 더 재밌는 시리즈</div>
+    <a class="cross-link" href="https://haroxlee-png.github.io/cash-leak/" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div class="name">💸 CASH LEAK · 숨만 쉬어도 나가는 돈</div>
+        <div class="desc">내 통장이 1초마다 새는 실시간 출혈 계기판</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="cross-link" href="https://haroxlee-png.github.io/daily-brain-1min-/" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div class="name">🧠 하루 1분 두뇌 훈련</div>
+        <div class="desc">매일 1분 시선·기억·판단력 트레이닝</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="footer">VOICE TRUTH · 바다정원 엔터테인먼트 앱</div>
+</div>
+
+<script>
+  const QUESTIONS = {
+    couple: [
+      '"솔직히 나 몰래 숨겨둔 비상금이 있다?"',
+      '"오늘 내 기분 눈치를 한 번이라도 봤다?"',
+      '"다시 태어나도 지금 내 곁에 있을 거다?"',
+      '"사실 아까 내가 한 말이 좀 서운했다?"',
+      '"내 단점보다 장점이 훨씬 더 많다고 생각한다?"'
+    ],
+    drink: [
+      '"솔직히 지금 마음속으로 집에 가고 싶다?"',
+      '"이 자리에 속마음을 숨기고 있는 사람이 있다?"',
+      '"최근 일주일 안에 남 뒷담화를 한 적이 있다?"',
+      '"오늘 술값 계산이 내심 조금 아깝다?"',
+      '"나중에 로또 1등 되면 이 모임에 1,000만 원 쏜다?"'
+    ],
+    money: [
+      '"올해 내 주식·투자 계좌 수익이 플러스다?"',
+      '"솔직히 남들 앞에서 내 자산 규모를 부풀린 적 있다?"',
+      '"10억 현금이 생기면 지금 일을 당장 그만둔다?"',
+      '"사실 고정지출 중에 아까운 구독료가 2개 이상이다?"',
+      '"나는 부자가 될 상이라고 진심으로 믿는다?"'
+    ]
+  };
+
+  let currentPack = 'couple';
+  let qIdx = 0;
+  let currentQuestion = QUESTIONS.couple[0];
+
+  const packBtns = document.querySelectorAll('.pack-btn');
+  const qTextEl = document.getElementById('qText');
+  const qInputEl = document.getElementById('qInput');
+  const qNextBtn = document.getElementById('qNextBtn');
+
+  function updateQuestion() {
+    if (currentPack === 'custom') {
+      qTextEl.style.display = 'none';
+      qInputEl.style.display = 'block';
+      qNextBtn.style.display = 'none';
+      currentQuestion = qInputEl.value.trim() || '직접 입력한 비밀 질문';
+    } else {
+      qTextEl.style.display = 'block';
+      qInputEl.style.display = 'none';
+      qNextBtn.style.display = 'inline-block';
+      const list = QUESTIONS[currentPack];
+      currentQuestion = list[qIdx % list.length];
+      qTextEl.textContent = currentQuestion;
+    }
+  }
+
+  packBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      packBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPack = btn.dataset.pack;
+      qIdx = 0;
+      updateQuestion();
+    });
+  });
+
+  qNextBtn.addEventListener('click', () => {
+    qIdx++;
+    updateQuestion();
+  });
+
+  qInputEl.addEventListener('input', () => {
+    currentQuestion = qInputEl.value.trim() || '직접 입력한 비밀 질문';
+  });
+
+  /* POLYGRAPH ENGINE */
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const waveData = new Array(90).fill(0);
+  let phase = 0;
+  let scanning = false;
+  let scanStart = 0;
+  let scanTimer = null;
+  let jitterSum = 0;
+  let lastX = null, lastY = null;
+  let peakBpm = 72;
+  let lastShareSummary = '';
+
+  const scanPad = document.getElementById('scanPad');
+  const padLabel = document.getElementById('padLabel');
+  const padSub = document.getElementById('padSub');
+  const scanState = document.getElementById('scanState');
+  const bpmVal = document.getElementById('bpmVal');
+  const progressFill = document.getElementById('progressFill');
+  const scanTip = document.getElementById('scanTip');
+  const resultCard = document.getElementById('resultCard');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    setTimeout(() => { toastEl.style.display = 'none'; }, 2600);
+  }
+
+  function beep(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC();
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function drawWave() {
+    phase += scanning ? 0.34 : 0.12;
+    const spike = scanning ? (Math.sin(phase * 1.9) * 18 + (Math.random() - 0.5) * 26) : (Math.sin(phase) * 5);
+    waveData.push(spike);
+    waveData.shift();
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = scanning ? '#ffb800' : '#00e5a3';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i < waveData.length; i++) {
+      const x = (i / (waveData.length - 1)) * w;
+      const y = h / 2 + waveData[i];
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    if (scanning) {
+      const curBpm = Math.round(82 + Math.abs(spike) * 1.3 + Math.random() * 6);
+      if (curBpm > peakBpm) peakBpm = curBpm;
+      bpmVal.textContent = curBpm + ' BPM';
+      bpmVal.style.color = curBpm > 102 ? '#ff3b30' : '#ffb800';
+    } else {
+      bpmVal.textContent = '72 BPM';
+      bpmVal.style.color = '#00e5a3';
+    }
+    requestAnimationFrame(drawWave);
+  }
+  requestAnimationFrame(drawWave);
+
+  const SCAN_MS = 4000;
+
+  function startScan(e) {
+    e.preventDefault();
+    if (scanning) return;
+    scanning = true;
+    scanStart = Date.now();
+    jitterSum = 0;
+    peakBpm = 76;
+    lastX = null;
+    lastY = null;
+    resultCard.style.display = 'none';
+    scanPad.classList.add('scanning');
+    scanState.textContent = '생체 신호 분석 중...';
+    padLabel.textContent = '스캔 중...';
+    scanTip.textContent = '움직이지 말고 대답을 이어가세요.';
+    beep(660, 0.08);
+    if (navigator.vibrate) navigator.vibrate(40);
+
+    scanTimer = setInterval(() => {
+      const elapsed = Date.now() - scanStart;
+      const pct = Math.min(100, (elapsed / SCAN_MS) * 100);
+      progressFill.style.width = pct + '%';
+      const remain = Math.max(0, (SCAN_MS - elapsed) / 1000).toFixed(1);
+      padSub.textContent = remain + '초 남음';
+      if (elapsed >= SCAN_MS) {
+        finishScan();
+      }
+    }, 60);
+  }
+
+  function moveScan(e) {
+    if (!scanning) return;
+    const pt = e.touches ? e.touches[0] : e;
+    if (lastX !== null) {
+      jitterSum += Math.hypot(pt.clientX - lastX, pt.clientY - lastY);
+    }
+    lastX = pt.clientX;
+    lastY = pt.clientY;
+  }
+
+  function abortScan() {
+    if (!scanning) return;
+    clearInterval(scanTimer);
+    scanning = false;
+    scanPad.classList.remove('scanning');
+    progressFill.style.width = '0%';
+    scanState.textContent = '측정 중단';
+    padLabel.textContent = '꾹 누르고 대답';
+    padSub.textContent = '4초간 유지';
+    scanTip.textContent = '중간에 손가락을 뗐습니다! 4초 끝까지 대고 계세요.';
+  }
+
+  function finishScan() {
+    clearInterval(scanTimer);
+    scanning = false;
+    scanPad.classList.remove('scanning');
+    progressFill.style.width = '100%';
+    scanState.textContent = '판독 완료';
+    padLabel.textContent = '다시 측정';
+    padSub.textContent = '완료';
+
+    // 지문 미세 떨림 + 무작위 미세 편차를 조합한 재미 중심 판정
+    const seed = (jitterSum * 0.8) + (Math.random() * 100);
+    let cls, tag, title, desc, jitterLabel;
+
+    if (seed < 38) {
+      cls = 'truth';
+      const pct = Math.round(86 + Math.random() * 12);
+      tag = 'TRUTH DETECTED';
+      title = `진실 ${pct}%`;
+      desc = '심박과 손끝 파형이 매우 고릅니다. 한 점 부끄럼 없는 진짜입니다.';
+      jitterLabel = '안정';
+      beep(880, 0.14);
+    } else if (seed < 70) {
+      cls = 'shaken';
+      const pct = Math.round(52 + Math.random() * 20);
+      tag = 'MICRO TREMOR';
+      title = `동공지진 ${pct}%`;
+      desc = '말끝에서 미세한 망설임이 잡혔습니다. 뭔가 찔리는 구석이 있습니다.';
+      jitterLabel = '주의';
+      beep(520, 0.18);
+    } else {
+      cls = 'lie';
+      const pct = Math.round(84 + Math.random() * 14);
+      tag = 'LIE DETECTED';
+      title = `거짓말 ${pct}%`;
+      desc = '경보! 손끝 미세 떨림과 교감신경이 폭발했습니다. 100% 숨기는 게 있습니다.';
+      jitterLabel = '급상승';
+      beep(320, 0.28);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 140]);
+    }
+
+    resultCard.className = 'card result-card ' + cls;
+    resultCard.style.display = 'block';
+    document.getElementById('verdictTag').textContent = tag;
+    document.getElementById('verdictTitle').textContent = title;
+    document.getElementById('verdictDesc').textContent = desc;
+    document.getElementById('mBpm').textContent = peakBpm + ' BPM';
+    document.getElementById('mJitter').textContent = jitterLabel;
+    document.getElementById('mConf').textContent = (91 + Math.random() * 7).toFixed(1) + '%';
+
+    const qShown = currentPack === 'custom' ? (qInputEl.value.trim() || '비밀 질문') : currentQuestion;
+    lastShareSummary = `[VOICE TRUTH · 거짓말탐지기 2.0]\n` +
+      `질문: ${qShown}\n` +
+      `판독 결과: ${title} (최고 심박 ${peakBpm} BPM)\n` +
+      `소견: ${desc}\n` +
+      `지금 우리도 테스트해 보기 👇`;
+  }
+
+  scanPad.addEventListener('pointerdown', startScan);
+  scanPad.addEventListener('pointermove', moveScan);
+  scanPad.addEventListener('pointerup', abortScan);
+  scanPad.addEventListener('pointercancel', abortScan);
+
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    resultCard.style.display = 'none';
+    progressFill.style.width = '0%';
+    scanState.textContent = '대기 중';
+    padLabel.textContent = '꾹 누르고 대답';
+    padSub.textContent = '4초간 유지';
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const shareUrl = 'https://haroxlee-png.github.io/voice-truth/';
+    const fullText = `${lastShareSummary}\n${shareUrl}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'VOICE TRUTH · 거짓말탐지기 2.0',
+          text: lastShareSummary,
+          url: shareUrl
+        });
+        showToast('공유 창이 열렸습니다.');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = fullText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); showToast('판독 결과가 복사되었습니다. 카톡에 붙여넣어 보세요.'); }
+    catch (e) { showToast('복사할 수 없습니다.'); }
+    document.body.removeChild(ta);
+  });
+
+  if (location.hostname.includes('github.io') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'block';
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.style.display = 'none';
+      showToast('홈 화면에 독립 앱 설치가 완료되었습니다.');
+    }
+    deferredPrompt = null;
+  });
+</script>
+</body>
+</html>

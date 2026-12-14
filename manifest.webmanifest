@@ -1,0 +1,24 @@
+{
+  "name": "VOICE TRUTH · 거짓말탐지기 2.0",
+  "short_name": "VOICE TRUTH",
+  "description": "지문 스캔과 생체 파형으로 진실과 거짓을 가리는 실시간 폴리그래프",
+  "start_url": "/voice-truth/",
+  "scope": "/voice-truth/",
+  "display": "standalone",
+  "background_color": "#06090e",
+  "theme_color": "#06090e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
