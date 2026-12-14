@@ -321,7 +321,9 @@
   .verdict-desc {
     font-size: 13.5px;
     color: #dfe4ee;
-    margin-bottom: 14px;
+    line-height: 1.55;
+    max-width: 320px;
+    margin: 0 auto 16px;
   }
   .metrics {
     display: grid;
@@ -333,10 +335,22 @@
     background: rgba(255,255,255,0.04);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px 4px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
   }
-  .m-k { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
-  .m-v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 800; color: #fff; }
+  .m-k { font-size: 11px; color: var(--muted); margin-bottom: 4px; white-space: nowrap; }
+  .m-v {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+  }
 
   .actions {
     display: grid;
@@ -393,8 +407,8 @@
 
   <div class="card">
     <div class="card-title">
-      1. 질문 카드 선택
-      <span>상대방에게 물어보세요</span>
+      1. 질문 카드 (선택)
+      <span>입력 없이 말로 물어도 OK</span>
     </div>
     <div class="packs">
       <button class="pack-btn active" data-pack="couple" type="button">부부·커플</button>
@@ -697,7 +711,7 @@
       const pct = Math.round(86 + Math.random() * 12);
       tag = 'TRUTH DETECTED';
       title = `진실 ${pct}%`;
-      desc = '심박과 손끝 파형이 매우 고릅니다. 한 점 부끄럼 없는 진짜입니다.';
+      desc = '심박과 손끝 파형이 매우 고릅니다.<br>한 점 부끄럼 없는 진짜입니다.';
       jitterLabel = '안정';
       beep(880, 0.14);
     } else if (seed < 70) {
@@ -705,7 +719,7 @@
       const pct = Math.round(52 + Math.random() * 20);
       tag = 'MICRO TREMOR';
       title = `동공지진 ${pct}%`;
-      desc = '말끝에서 미세한 망설임이 잡혔습니다. 뭔가 찔리는 구석이 있습니다.';
+      desc = '말끝에서 미세한 망설임이 잡혔습니다.<br>뭔가 찔리는 구석이 있습니다.';
       jitterLabel = '주의';
       beep(520, 0.18);
     } else {
@@ -713,7 +727,7 @@
       const pct = Math.round(84 + Math.random() * 14);
       tag = 'LIE DETECTED';
       title = `거짓말 ${pct}%`;
-      desc = '경보! 손끝 미세 떨림과 교감신경이 폭발했습니다. 100% 숨기는 게 있습니다.';
+      desc = '손끝 미세 떨림과 교감신경이 폭발했습니다.<br>100% 숨기는 게 있습니다.';
       jitterLabel = '급상승';
       beep(320, 0.28);
       if (navigator.vibrate) navigator.vibrate([120, 60, 140]);
@@ -723,16 +737,17 @@
     resultCard.style.display = 'block';
     document.getElementById('verdictTag').textContent = tag;
     document.getElementById('verdictTitle').textContent = title;
-    document.getElementById('verdictDesc').textContent = desc;
+    document.getElementById('verdictDesc').innerHTML = desc;
     document.getElementById('mBpm').textContent = peakBpm + ' BPM';
     document.getElementById('mJitter').textContent = jitterLabel;
     document.getElementById('mConf').textContent = (91 + Math.random() * 7).toFixed(1) + '%';
 
-    const qShown = currentPack === 'custom' ? (qInputEl.value.trim() || '비밀 질문') : currentQuestion;
+    const cleanDesc = desc.replace(/<br>/g, ' ');
+    const qShown = currentPack === 'custom' ? (qInputEl.value.trim() || '자유 질문') : currentQuestion;
     lastShareSummary = `[VOICE TRUTH · 거짓말탐지기 2.0]\n` +
       `질문: ${qShown}\n` +
       `판독 결과: ${title} (최고 심박 ${peakBpm} BPM)\n` +
-      `소견: ${desc}\n` +
+      `소견: ${cleanDesc}\n` +
       `지금 우리도 테스트해 보기 👇`;
   }
 
