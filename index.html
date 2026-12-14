@@ -676,7 +676,11 @@
     if (!scanning) return;
     const pt = e.touches ? e.touches[0] : e;
     if (lastX !== null) {
-      jitterSum += Math.hypot(pt.clientX - lastX, pt.clientY - lastY);
+      const dist = Math.hypot(pt.clientX - lastX, pt.clientY - lastY);
+      // 1.5px 이하의 스마트폰 정전식 터치 노이즈는 완전히 무시
+      if (dist > 1.5) {
+        jitterSum += (dist - 1.5);
+      }
     }
     lastX = pt.clientX;
     lastY = pt.clientY;
@@ -703,9 +707,9 @@
     padLabel.textContent = '다시 측정';
     padSub.textContent = '완료';
 
-    // 가만히 대고만 있으면 진실(안정), 손끝 미세 떨림이 크면 동공지진/거짓으로 판정
-    const jitterScore = jitterSum * 1.4;
-    const randomBias = Math.random() * 14;
+    // 가만히 대고만 있으면 jitterSum === 0 -> 무조건 진실(안정)
+    const jitterScore = jitterSum * 0.6;
+    const randomBias = jitterSum > 3 ? Math.random() * 14 : 0;
     const seed = jitterScore + randomBias;
     let cls, tag, title, desc, jitterLabel;
 
