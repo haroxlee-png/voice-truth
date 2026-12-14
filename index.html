@@ -563,6 +563,8 @@
   let scanStart = 0;
   let scanTimer = null;
   let jitterSum = 0;
+  let maxDrift = 0;
+  let anchorX = null, anchorY = null;
   let lastX = null, lastY = null;
   let peakBpm = 72;
   let lastShareSummary = '';
@@ -649,7 +651,10 @@
     scanning = true;
     scanStart = Date.now();
     jitterSum = 0;
+    maxDrift = 0;
     peakBpm = 76;
+    anchorX = null;
+    anchorY = null;
     lastX = null;
     lastY = null;
     resultCard.style.display = 'none';
@@ -675,11 +680,17 @@
   function moveScan(e) {
     if (!scanning) return;
     const pt = e.touches ? e.touches[0] : e;
+    if (anchorX === null) {
+      anchorX = pt.clientX;
+      anchorY = pt.clientY;
+    } else {
+      const drift = Math.hypot(pt.clientX - anchorX, pt.clientY - anchorY);
+      if (drift > maxDrift) maxDrift = drift;
+    }
     if (lastX !== null) {
       const dist = Math.hypot(pt.clientX - lastX, pt.clientY - lastY);
-      // 0.9px 이하의 단순 정전식 노이즈는 무시하고, 미세한 실제 흔들림부터 누적
-      if (dist > 0.9) {
-        jitterSum += (dist - 0.9);
+      if (dist > 0.35) {
+        jitterSum += dist;
       }
     }
     lastX = pt.clientX;
@@ -707,13 +718,12 @@
     padLabel.textContent = '다시 측정';
     padSub.textContent = '완료';
 
-    // 가만히 대고만 있으면 진실, 살짝이라도 흔들리면 동공지진/거짓
-    const jitterScore = jitterSum * 1.1;
-    const randomBias = jitterSum > 1.5 ? Math.random() * 10 : 0;
-    const seed = jitterScore + randomBias;
+    // 처음 댄 기준점 이탈(maxDrift) + 누적 흔들림(jitterSum) 조합
+    const tremorScore = (maxDrift * 2.2) + (jitterSum * 0.7);
+    const seed = tremorScore + (tremorScore > 3 ? Math.random() * 14 : Math.random() * 6);
     let cls, tag, title, desc, jitterLabel;
 
-    if (seed < 16) {
+    if (seed < 14) {
       cls = 'truth';
       const pct = Math.round(88 + Math.random() * 10);
       tag = 'TRUTH DETECTED';
@@ -721,7 +731,7 @@
       desc = '심박과 손끝 파형이 매우 고릅니다.<br>한 점 부끄럼 없는 진짜입니다.';
       jitterLabel = '안정';
       beep(880, 0.14);
-    } else if (seed < 38) {
+    } else if (seed < 30) {
       cls = 'shaken';
       const pct = Math.round(52 + Math.random() * 20);
       tag = 'MICRO TREMOR';
