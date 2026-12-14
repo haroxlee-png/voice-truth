@@ -628,10 +628,11 @@
     ctx.stroke();
 
     if (scanning) {
-      const curBpm = Math.round(82 + Math.abs(spike) * 1.3 + Math.random() * 6);
+      const jitterBoost = Math.min(35, jitterSum * 0.45);
+      const curBpm = Math.round(74 + jitterBoost + Math.abs(spike) * 0.4 + Math.random() * 4);
       if (curBpm > peakBpm) peakBpm = curBpm;
       bpmVal.textContent = curBpm + ' BPM';
-      bpmVal.style.color = curBpm > 102 ? '#ff3b30' : '#ffb800';
+      bpmVal.style.color = curBpm > 100 ? '#ff3b30' : (curBpm > 88 ? '#ffb800' : '#00e5a3');
     } else {
       bpmVal.textContent = '72 BPM';
       bpmVal.style.color = '#00e5a3';
@@ -702,19 +703,21 @@
     padLabel.textContent = '다시 측정';
     padSub.textContent = '완료';
 
-    // 지문 미세 떨림 + 무작위 미세 편차를 조합한 재미 중심 판정
-    const seed = (jitterSum * 0.8) + (Math.random() * 100);
+    // 가만히 대고만 있으면 진실(안정), 손끝 미세 떨림이 크면 동공지진/거짓으로 판정
+    const jitterScore = jitterSum * 1.4;
+    const randomBias = Math.random() * 14;
+    const seed = jitterScore + randomBias;
     let cls, tag, title, desc, jitterLabel;
 
-    if (seed < 38) {
+    if (seed < 24) {
       cls = 'truth';
-      const pct = Math.round(86 + Math.random() * 12);
+      const pct = Math.round(88 + Math.random() * 10);
       tag = 'TRUTH DETECTED';
       title = `진실 ${pct}%`;
       desc = '심박과 손끝 파형이 매우 고릅니다.<br>한 점 부끄럼 없는 진짜입니다.';
       jitterLabel = '안정';
       beep(880, 0.14);
-    } else if (seed < 70) {
+    } else if (seed < 55) {
       cls = 'shaken';
       const pct = Math.round(52 + Math.random() * 20);
       tag = 'MICRO TREMOR';
